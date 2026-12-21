@@ -1,0 +1,22 @@
+# repoherd running on its own repository.
+# issue_comment always runs the workflow and code from the default branch, never from a pull request.
+name: repoherd
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  # One run per issue at a time, so two quick /take comments can't both win.
+  group: repoherd-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  repoherd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./
