@@ -3,6 +3,7 @@ import { parseConfig } from "../src/config.js";
 import type { Event } from "../src/context.js";
 import { runClaims } from "../src/features/claims.js";
 import type { IssueState, Reader } from "../src/github.js";
+import { fakeReader } from "./fakes.js";
 
 const config = parseConfig("claims:\n  max_per_user: 2\n  blocked_labels: [maintainers-only]");
 
@@ -19,10 +20,10 @@ function event(body: string, opts: { author?: string; isPullRequest?: boolean; b
 }
 
 function reader(issue: Partial<IssueState> = {}, held: number[] = []): Reader {
-  return {
+  return fakeReader({
     issue: async () => ({ state: "open", isPullRequest: false, assignees: [], labels: [], ...issue }),
     openIssuesAssignedTo: async () => held,
-  };
+  });
 }
 
 const types = (actions: { type: string }[]) => actions.map((a) => a.type);
