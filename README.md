@@ -78,9 +78,28 @@ More checks are being built right now: see the [open issues](https://github.com/
 
    `pull_request_target` is safe here because RepoHerd never checks out or runs pull request code. Don't add a checkout of the PR to this workflow.
 
-2. Without a config file RepoHerd runs in **shadow mode**: it writes what it _would_ do to the workflow run summary and changes nothing. Watch it for a few days.
+2. **Allow `pull_request_target` for this one workflow.** Since December 2026, GitHub blocks this event on public repositories unless an Actions policy allows it (PR runs fail with "Startup failure"). It is safe for RepoHerd, which never checks out or runs pull request code. Scope the policy to RepoHerd's workflow file so your other workflows keep GitHub's protection:
+   - **In the browser:** Settings → Actions → Policies → New policy. Enforcement **Active**; target the workflow `.github/workflows/repoherd.yml`; under _Restrict events_ allow `issue_comment` and `pull_request_target`.
+   - **Or with the GitHub CLI** (repository admin):
 
-3. When you're happy, add `.github/repoherd.yml` with `mode: active`.
+     ```bash
+     gh api -X POST repos/OWNER/REPO/actions/policies --input - <<'JSON'
+     {
+       "name": "Allow RepoHerd",
+       "enforcement": "active",
+       "conditions": { "workflow_path": { "include": [".github/workflows/repoherd.yml"], "exclude": [] } },
+       "rules": [
+         { "type": "restrict_action_events", "parameters": { "allowed_events": ["issue_comment", "pull_request_target"] } }
+       ]
+     }
+     JSON
+     ```
+
+   Only using `/take` and `/release`? Drop the `pull_request_target` trigger from the workflow and skip this step.
+
+3. Without a config file RepoHerd runs in **shadow mode**: it writes what it _would_ do to the workflow run summary and changes nothing. Watch it for a few days.
+
+4. When you're happy, add `.github/repoherd.yml` with `mode: active`.
 
 ## Configuration
 
