@@ -1,0 +1,19 @@
+name: Bug report
+description: repoherd did something wrong, or didn't act when it should have.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Your .github/repoherd.yml
+      render: yaml
+  - type: input
+    id: run
+    attributes:
+      label: Link to the workflow run (if public)

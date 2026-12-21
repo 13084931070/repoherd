@@ -1,0 +1,14 @@
+name: Feature idea
+description: Something maintainers do by hand that repoherd could do.
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What repetitive maintainer task does this remove?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should it work? What would the config look like?
