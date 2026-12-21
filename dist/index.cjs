@@ -31945,14 +31945,19 @@ function getOctokit(token, options, ...additionalPlugins) {
 }
 
 // src/actions.ts
+var firstLine = (s) => s.split("\n").find((l) => l.trim()) ?? "";
 function describe(a) {
   switch (a.type) {
     case "comment":
-      return `comment on #${a.issue}: ${a.body.split("\n")[0]}`;
+      return `comment on #${a.issue}: ${firstLine(a.body)}`;
+    case "upsertComment":
+      return `${a.commentId ? "update the summary comment" : "post a summary comment"} on #${a.issue}: ${firstLine(a.body)}`;
     case "assign":
       return `assign @${a.login} to #${a.issue}`;
     case "unassign":
       return `unassign @${a.login} from #${a.issue}`;
+    case "status":
+      return `set status ${a.context} = ${a.state} on ${a.sha.slice(0, 7)}: ${a.description}`;
   }
 }
 async function execute(actions, mode, writer, report) {
@@ -31962,14 +31967,27 @@ async function execute(actions, mode, writer, report) {
     return;
   }
   for (const a of actions) {
-    if (a.type === "comment") await writer.comment(a.issue, a.body);
-    else if (a.type === "unassign") await writer.unassign(a.issue, a.login);
-    else {
-      const assignees = await writer.assign(a.issue, a.login);
-      if (!assignees.some((l) => l.toLowerCase() === a.login.toLowerCase())) {
-        throw new Error(
-          `GitHub did not assign @${a.login} to #${a.issue}. On private repos only collaborators can be assigned.`
-        );
+    switch (a.type) {
+      case "comment":
+        await writer.comment(a.issue, a.body);
+        break;
+      case "upsertComment":
+        if (a.commentId) await writer.updateComment(a.commentId, a.body);
+        else await writer.comment(a.issue, a.body);
+        break;
+      case "unassign":
+        await writer.unassign(a.issue, a.login);
+        break;
+      case "status":
+        await writer.setStatus(a.sha, a.state, a.description, a.context);
+        break;
+      case "assign": {
+        const assignees = await writer.assign(a.issue, a.login);
+        if (!assignees.some((l) => l.toLowerCase() === a.login.toLowerCase())) {
+          throw new Error(
+            `GitHub did not assign @${a.login} to #${a.issue}. On private repos only collaborators can be assigned.`
+          );
+        }
       }
     }
   }
@@ -34605,7 +34623,7 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
       inst._zod.run = inst._zod.parse;
     });
   } else {
-    const runChecks = (payload, checks2, ctx) => {
+    const runChecks2 = (payload, checks2, ctx) => {
       if (payload.memo)
         return payload;
       let isAborted = aborted(payload);
@@ -34656,7 +34674,7 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
         canary.aborted = true;
         return canary;
       }
-      const checkResult = runChecks(payload, checks, ctx);
+      const checkResult = runChecks2(payload, checks, ctx);
       if (checkResult instanceof Promise) {
         if (ctx.async === false)
           throw new $ZodAsyncError();
@@ -34681,9 +34699,9 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
       if (result instanceof Promise) {
         if (ctx.async === false)
           throw new $ZodAsyncError();
-        return result.then((result2) => runChecks(result2, checks, ctx));
+        return result.then((result2) => runChecks2(result2, checks, ctx));
       }
-      return runChecks(result, checks, ctx);
+      return runChecks2(result, checks, ctx);
     };
   }
 }, {
@@ -51696,16 +51714,65 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
+// src/messages.ts
+var list = (nums) => nums.map((n) => `#${n}`).join(", ");
+var messages = {
+  assigned: (user) => `@${user}, this issue is now assigned to you. Comment \`/release\` if you can't continue, that's completely fine.`,
+  released: (user) => `@${user}, you've been unassigned. Thanks for letting us know! Someone else can now comment \`/take\`.`,
+  alreadyYours: (user) => `@${user}, this issue is already assigned to you.`,
+  takenBy: (user, assignees) => `@${user}, this issue is already assigned to ${assignees.map((a) => `@${a}`).join(", ")}. Please pick another open issue.`,
+  closed: (user) => `@${user}, this issue is closed, so it can't be taken.`,
+  isPullRequest: (user) => `@${user}, \`/take\` works on issues, not pull requests.`,
+  blocked: (user, labels) => `@${user}, issues labelled ${labels.map((l) => `\`${l}\``).join(", ")} can't be claimed with \`/take\`.`,
+  limit: (user, max, held) => `@${user}, you already have ${held.length} open assigned issue${held.length === 1 ? "" : "s"} here (${list(held)}), and the limit is ${max}. Finish one, or comment \`/release\` on it, then try again.`,
+  notAssigned: (user) => `@${user}, this issue isn't assigned to you, so there's nothing to release.`,
+  bothCommands: (user) => `@${user}, that comment has both \`/take\` and \`/release\`. Please post just one.`,
+  // Pull request checks
+  checksHeading: "### RepoHerd checks",
+  checksAllPassed: (user) => `@${user}, everything looks good. A maintainer will review your pull request soon. Thank you!`,
+  checksSomeFailed: (user) => `@${user}, thanks for the pull request! Please fix the items marked \u274C below. This comment updates itself when you push or edit the description.`,
+  checksStatusPassed: "All RepoHerd checks passed",
+  checksStatusFailed: (failed) => `Failing: ${failed.join(", ")}`,
+  linkedIssueFound: (issues) => `Closes ${list(issues)}.`,
+  linkedIssueMissing: () => "No linked issue. Add `Closes #123` (with the real issue number) to the pull request description."
+};
+
+// src/checks/types.ts
+var defineCheck = (check2) => check2;
+
+// src/checks/linked-issue.ts
+var linkedIssue = defineCheck({
+  id: "linked_issue",
+  title: "Linked issue",
+  config: external_exports.strictObject({
+    enabled: external_exports.boolean().default(true)
+  }),
+  async run(pr, _config, reader) {
+    const issues = await reader.linkedIssues(pr.number);
+    return issues.length > 0 ? { passed: true, message: messages.linkedIssueFound(issues) } : { passed: false, message: messages.linkedIssueMissing() };
+  }
+});
+
+// src/checks/index.ts
+var CHECKS = [linkedIssue];
+
 // src/config.ts
 var ClaimsSchema = external_exports.strictObject({
   enabled: external_exports.boolean().default(true),
   max_per_user: external_exports.number().int().min(1).max(50).default(2),
   blocked_labels: external_exports.array(external_exports.string()).default([])
 });
+var ChecksSchema = external_exports.strictObject({
+  enabled: external_exports.boolean().default(true),
+  // Maintainers' own PRs are not gated by default.
+  skip_maintainers: external_exports.boolean().default(true),
+  ...Object.fromEntries(CHECKS.map((c) => [c.id, c.config.prefault({})]))
+});
 var ConfigSchema = external_exports.strictObject({
   // shadow = only report what would happen. The safe default until a maintainer opts in.
   mode: external_exports.enum(["off", "shadow", "active"]).default("shadow"),
-  claims: ClaimsSchema.prefault({})
+  claims: ClaimsSchema.prefault({}),
+  checks: ChecksSchema.prefault({})
 });
 function parseConfig(text) {
   const raw = text === null ? {} : (0, import_yaml.parse)(text) ?? {};
@@ -51718,6 +51785,8 @@ function parseConfig(text) {
 }
 
 // src/context.ts
+var PR_ACTIONS = ["opened", "edited", "synchronize", "reopened", "ready_for_review"];
+var MAINTAINER_ROLES = ["OWNER", "MEMBER", "COLLABORATOR"];
 function toEvent(ctx) {
   const base = {
     owner: ctx.repo.owner,
@@ -51738,7 +51807,71 @@ function toEvent(ctx) {
       }
     };
   }
+  const isPrEvent = ctx.eventName === "pull_request_target" || ctx.eventName === "pull_request";
+  if (isPrEvent && PR_ACTIONS.includes(p.action) && p.pull_request) {
+    const pr = p.pull_request;
+    return {
+      ...base,
+      kind: "pull_request",
+      isDraft: Boolean(pr.draft),
+      authorIsBot: pr.user?.type === "Bot",
+      pr: {
+        number: pr.number,
+        title: String(pr.title ?? ""),
+        body: String(pr.body ?? ""),
+        author: String(pr.user?.login ?? ""),
+        authorIsMaintainer: MAINTAINER_ROLES.includes(pr.author_association),
+        headSha: String(pr.head?.sha ?? "")
+      }
+    };
+  }
   return { ...base, kind: "unsupported", name: `${ctx.eventName}${p.action ? `.${p.action}` : ""}` };
+}
+
+// src/features/checks.ts
+var CHECKS_MARKER = "<!-- repoherd:checks -->";
+var STATUS_CONTEXT = "repoherd/checks";
+async function runChecks(event, config2, reader) {
+  if (event.kind !== "pull_request" || !config2.checks.enabled) return [];
+  if (event.isDraft || event.authorIsBot) return [];
+  const { pr } = event;
+  if (config2.checks.skip_maintainers && pr.authorIsMaintainer) return [];
+  const ran = [];
+  for (const check2 of CHECKS) {
+    const checkConfig = config2.checks[check2.id];
+    if (checkConfig.enabled) ran.push({ check: check2, result: await check2.run(pr, checkConfig, reader) });
+  }
+  if (ran.length === 0) return [];
+  const failed = ran.filter((r) => !r.result.passed).map((r) => r.check.title);
+  const actions = [
+    {
+      type: "status",
+      sha: pr.headSha,
+      state: failed.length ? "failure" : "success",
+      description: failed.length ? messages.checksStatusFailed(failed) : messages.checksStatusPassed,
+      context: STATUS_CONTEXT
+    }
+  ];
+  const commentId = await reader.findBotComment(pr.number, CHECKS_MARKER);
+  if (failed.length || commentId !== null) {
+    actions.push({ type: "upsertComment", issue: pr.number, commentId, body: renderSummary(pr.author, ran) });
+  }
+  return actions;
+}
+function renderSummary(author, ran) {
+  const allPassed = ran.every((r) => r.result.passed);
+  const rows = ran.map((r) => `| ${r.result.passed ? "\u2705" : "\u274C"} | ${r.check.title} | ${r.result.message} |`);
+  return [
+    messages.checksHeading,
+    "",
+    allPassed ? messages.checksAllPassed(author) : messages.checksSomeFailed(author),
+    "",
+    "| | Check | Result |",
+    "|---|---|---|",
+    ...rows,
+    "",
+    CHECKS_MARKER
+  ].join("\n");
 }
 
 // src/commands.ts
@@ -51759,21 +51892,6 @@ function parseCommands(body) {
   }
   return [...found];
 }
-
-// src/messages.ts
-var list = (nums) => nums.map((n) => `#${n}`).join(", ");
-var messages = {
-  assigned: (user) => `@${user}, this issue is now assigned to you. Comment \`/release\` if you can't continue, that's completely fine.`,
-  released: (user) => `@${user}, you've been unassigned. Thanks for letting us know! Someone else can now comment \`/take\`.`,
-  alreadyYours: (user) => `@${user}, this issue is already assigned to you.`,
-  takenBy: (user, assignees) => `@${user}, this issue is already assigned to ${assignees.map((a) => `@${a}`).join(", ")}. Please pick another open issue.`,
-  closed: (user) => `@${user}, this issue is closed, so it can't be taken.`,
-  isPullRequest: (user) => `@${user}, \`/take\` works on issues, not pull requests.`,
-  blocked: (user, labels) => `@${user}, issues labelled ${labels.map((l) => `\`${l}\``).join(", ")} can't be claimed with \`/take\`.`,
-  limit: (user, max, held) => `@${user}, you already have ${held.length} open assigned issue${held.length === 1 ? "" : "s"} here (${list(held)}), and the limit is ${max}. Finish one, or comment \`/release\` on it, then try again.`,
-  notAssigned: (user) => `@${user}, this issue isn't assigned to you, so there's nothing to release.`,
-  bothCommands: (user) => `@${user}, that comment has both \`/take\` and \`/release\`. Please post just one.`
-};
 
 // src/features/claims.ts
 var same = (a, b) => a.toLowerCase() === b.toLowerCase();
@@ -51846,8 +51964,45 @@ var OctokitGitHub = class {
     });
     return items.filter((i) => !i.pull_request).map((i) => i.number);
   }
+  async linkedIssues(pr) {
+    const data = await this.octokit.graphql(
+      `query($owner: String!, $repo: String!, $pr: Int!) {
+        repository(owner: $owner, name: $repo) {
+          pullRequest(number: $pr) {
+            closingIssuesReferences(first: 25) { nodes { number repository { nameWithOwner } } }
+          }
+        }
+      }`,
+      { owner: this.owner, repo: this.repo, pr }
+    );
+    const nodes = data.repository?.pullRequest?.closingIssuesReferences?.nodes ?? [];
+    const here = `${this.owner}/${this.repo}`.toLowerCase();
+    return nodes.filter((n) => n.repository.nameWithOwner.toLowerCase() === here).map((n) => n.number);
+  }
+  async findBotComment(issue3, marker) {
+    const comments = await this.octokit.paginate(this.octokit.rest.issues.listComments, {
+      ...this.r,
+      issue_number: issue3,
+      per_page: 100
+    });
+    const found = comments.find((c) => c.user?.type === "Bot" && c.body?.includes(marker));
+    return found ? found.id : null;
+  }
   async comment(issue3, body) {
     await this.octokit.rest.issues.createComment({ ...this.r, issue_number: issue3, body });
+  }
+  async updateComment(id, body) {
+    await this.octokit.rest.issues.updateComment({ ...this.r, comment_id: id, body });
+  }
+  async setStatus(sha, state, description, context3) {
+    await this.octokit.rest.repos.createCommitStatus({
+      ...this.r,
+      sha,
+      state,
+      context: context3,
+      description: description.slice(0, 140)
+      // GitHub's limit
+    });
   }
   async assign(issue3, login) {
     const { data } = await this.octokit.rest.issues.addAssignees({
@@ -51875,7 +52030,7 @@ async function main() {
   const config2 = parseConfig(await gh.readFile(configPath, event.defaultBranch));
   info(`repoherd: mode=${config2.mode}, event=${event.kind}`);
   if (config2.mode === "off") return;
-  const actions = await runClaims(event, config2, gh);
+  const actions = [...await runClaims(event, config2, gh), ...await runChecks(event, config2, gh)];
   await execute(actions, config2.mode, gh, async (lines) => {
     lines.forEach((l) => info(l));
     await summary.addHeading(config2.mode === "shadow" ? "RepoHerd (shadow mode: nothing was changed)" : "RepoHerd").addList(lines).write();
