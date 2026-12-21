@@ -2,7 +2,7 @@
 
 Thanks for helping! RepoHerd is a GitHub Action written in TypeScript. You don't need a GitHub token, an API key or any paid tool: tests run fully offline.
 
-**Quick links:** [Good first issues](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) · [All open issues](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee) · [Discussions](https://github.com/Viranshul-P/repoherd/discussions) · [Architecture (AGENTS.md)](AGENTS.md) · [Adding a check](docs/adding-a-check.md)
+**Quick links:** [Start here](https://github.com/Viranshul-P/repoherd/issues/24) · [Good first issues](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) · [All open issues](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee) · [Discussions](https://github.com/Viranshul-P/repoherd/discussions) · [Architecture (AGENTS.md)](AGENTS.md) · [Adding a check](docs/adding-a-check.md)
 
 ## Your first contribution, step by step
 

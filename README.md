@@ -145,7 +145,7 @@ RepoHerd grows in small phases ([full roadmap](ROADMAP.md)):
 
 RepoHerd is built by its community, and it's beginner-friendly by design: tests run offline, setup is one command (or one click in Codespaces), and every check lives in its own file.
 
-1. Find an [unassigned `good first issue`](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee).
+1. Read the pinned [Start here issue](https://github.com/Viranshul-P/repoherd/issues/24), then find an [unassigned `good first issue`](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee).
 2. Comment `/take`, and RepoHerd assigns it to you.
 3. Follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
