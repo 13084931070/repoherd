@@ -46,7 +46,10 @@ describe("toEvent", () => {
       payload: payload({ action: "edited", issue: { number: 5 }, comment: { body: "/take" } }),
     });
     expect(edited).toMatchObject({ kind: "unsupported", name: "issue_comment.edited" });
-    expect(toEvent({ eventName: "push", repo, payload: payload({}) })).toMatchObject({ kind: "unsupported", name: "push" });
+    expect(toEvent({ eventName: "push", repo, payload: payload({}) })).toMatchObject({
+      kind: "unsupported",
+      name: "push",
+    });
   });
 
   it("maps a pull_request_target event", () => {

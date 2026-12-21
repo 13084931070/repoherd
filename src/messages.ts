@@ -18,8 +18,7 @@ export const messages = {
     `@${user}, you already have ${held.length} open assigned issue${held.length === 1 ? "" : "s"} here (${list(held)}), and the limit is ${max}. ` +
     `Finish one, or comment \`/release\` on it, then try again.`,
   notAssigned: (user: string) => `@${user}, this issue isn't assigned to you, so there's nothing to release.`,
-  bothCommands: (user: string) =>
-    `@${user}, that comment has both \`/take\` and \`/release\`. Please post just one.`,
+  bothCommands: (user: string) => `@${user}, that comment has both \`/take\` and \`/release\`. Please post just one.`,
 
   // Pull request checks
   checksHeading: "### RepoHerd checks",

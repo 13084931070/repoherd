@@ -44,4 +44,4 @@ Rules that keep this safe and testable:
 
 - Small, plain functions. No classes unless state needs one.
 - No new dependency for something a few lines can do.
-- Comments say *why*, not what.
+- Comments say _why_, not what.

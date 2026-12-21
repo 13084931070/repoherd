@@ -10,10 +10,10 @@ Built for repositories that take part in contribution programs like Social Winte
 
 Contributors claim issues with a comment:
 
-| Comment | What happens |
-|---|---|
-| `/take` | Assigns the issue to them, unless it's closed, already taken, has a blocked label, or they're already at their claim limit. |
-| `/release` | Unassigns them so someone else can take it. |
+| Comment    | What happens                                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `/take`    | Assigns the issue to them, unless it's closed, already taken, has a blocked label, or they're already at their claim limit. |
+| `/release` | Unassigns them so someone else can take it.                                                                                 |
 
 Every refusal gets a short, friendly reply that says why and what to do instead. Commands only count when they're alone on their own line, so quoting someone's `/take` does nothing.
 
@@ -42,7 +42,7 @@ Every refusal gets a short, friendly reply that says why and what to do instead.
          - uses: Viranshul-P/repoherd@v0
    ```
 
-2. Optionally add `.github/repoherd.yml` (below). Without it, RepoHerd runs in **shadow mode**: it writes what it *would* do to the workflow run summary and changes nothing.
+2. Optionally add `.github/repoherd.yml` (below). Without it, RepoHerd runs in **shadow mode**: it writes what it _would_ do to the workflow run summary and changes nothing.
 
 3. When you're happy with what shadow mode reports, set `mode: active`.
 
@@ -51,12 +51,12 @@ Every refusal gets a short, friendly reply that says why and what to do instead.
 `.github/repoherd.yml`, always read from your **default branch**, so a pull request can never change the rules it is judged by. Unknown keys are an error, so typos don't get silently ignored.
 
 ```yaml
-mode: active            # off | shadow (default) | active
+mode: active # off | shadow (default) | active
 
 claims:
-  enabled: true         # default true
-  max_per_user: 2       # open assigned issues one person may hold here (1-50, default 2)
-  blocked_labels:       # issues with any of these labels can't be claimed (case-insensitive)
+  enabled: true # default true
+  max_per_user: 2 # open assigned issues one person may hold here (1-50, default 2)
+  blocked_labels: # issues with any of these labels can't be claimed (case-insensitive)
     - maintainers-only
 ```
 

@@ -32,9 +32,7 @@ export function parseConfig(text: string | null): Config {
   const raw = text === null ? {} : (parse(text) ?? {});
   const result = ConfigSchema.safeParse(raw);
   if (!result.success) {
-    const problems = result.error.issues
-      .map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`)
-      .join("; ");
+    const problems = result.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`).join("; ");
     throw new Error(`Invalid repoherd config: ${problems}`);
   }
   return result.data;

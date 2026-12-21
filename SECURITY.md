@@ -7,6 +7,7 @@ RepoHerd acts on repositories with a GitHub token, so security reports matter a 
 Please **don't open a public issue**. Use GitHub's private reporting: **Security → Report a vulnerability** on this repository. We aim to reply within 3 days.
 
 Especially interesting:
+
 - any way a pull request, issue or comment can make RepoHerd act outside its documented command grammar;
 - any way to make it read config from somewhere other than the default branch;
 - any path where it runs code from a pull request.

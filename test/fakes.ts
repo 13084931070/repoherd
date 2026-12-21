@@ -27,10 +27,7 @@ export function fakePr(overrides: Partial<PullRequest> = {}): PullRequest {
   };
 }
 
-export function prEvent(
-  pr: Partial<PullRequest> = {},
-  opts: { isDraft?: boolean; authorIsBot?: boolean } = {},
-): Event {
+export function prEvent(pr: Partial<PullRequest> = {}, opts: { isDraft?: boolean; authorIsBot?: boolean } = {}): Event {
   return {
     kind: "pull_request",
     owner: "o",
