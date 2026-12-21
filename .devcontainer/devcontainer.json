@@ -1,0 +1,11 @@
+{
+  "name": "RepoHerd",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
+  "postCreateCommand": "npm ci && npm run all",
+  "customizations": {
+    "vscode": {
+      "extensions": ["esbenp.prettier-vscode", "vitest.explorer"],
+      "settings": { "editor.formatOnSave": true, "editor.defaultFormatter": "esbenp.prettier-vscode" }
+    }
+  }
+}
