@@ -1,6 +1,10 @@
-# Config for repoherd on its own repository. Full reference: README.md#configuration
+# Config for RepoHerd on its own repository. Full reference: README.md#configuration
 mode: active
 
 claims:
   max_per_user: 2
   blocked_labels: [maintainers-only, discussion]
+
+checks:
+  linked_issue:
+    enabled: true
