@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or idea
+    url: https://github.com/Viranshul-P/repoherd/discussions
+    about: Ask how to use RepoHerd, or share an idea before opening an issue.
+  - name: Social Winter of Code (registration, points, certificates)
+    url: https://www.swoc.in/
+    about: Questions about the program itself go to the SWoC team.
