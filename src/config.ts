@@ -1,5 +1,6 @@
 import { parse } from "yaml";
 import { z } from "zod";
+import { CHECKS } from "./checks/index.js";
 
 // Strict objects: a typo in the config is an error, not a silently ignored key.
 const ClaimsSchema = z.strictObject({
@@ -8,10 +9,19 @@ const ClaimsSchema = z.strictObject({
   blocked_labels: z.array(z.string()).default([]),
 });
 
+// Each check brings its own schema, so adding a check never means editing this file.
+const ChecksSchema = z.strictObject({
+  enabled: z.boolean().default(true),
+  // Maintainers' own PRs are not gated by default.
+  skip_maintainers: z.boolean().default(true),
+  ...Object.fromEntries(CHECKS.map((c) => [c.id, c.config.prefault({})])),
+});
+
 const ConfigSchema = z.strictObject({
   // shadow = only report what would happen. The safe default until a maintainer opts in.
   mode: z.enum(["off", "shadow", "active"]).default("shadow"),
   claims: ClaimsSchema.prefault({}),
+  checks: ChecksSchema.prefault({}),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;

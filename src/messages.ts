@@ -20,4 +20,17 @@ export const messages = {
   notAssigned: (user: string) => `@${user}, this issue isn't assigned to you, so there's nothing to release.`,
   bothCommands: (user: string) =>
     `@${user}, that comment has both \`/take\` and \`/release\`. Please post just one.`,
+
+  // Pull request checks
+  checksHeading: "### RepoHerd checks",
+  checksAllPassed: (user: string) =>
+    `@${user}, everything looks good. A maintainer will review your pull request soon. Thank you!`,
+  checksSomeFailed: (user: string) =>
+    `@${user}, thanks for the pull request! Please fix the items marked ❌ below. ` +
+    `This comment updates itself when you push or edit the description.`,
+  checksStatusPassed: "All RepoHerd checks passed",
+  checksStatusFailed: (failed: string[]) => `Failing: ${failed.join(", ")}`,
+  linkedIssueFound: (issues: number[]) => `Closes ${list(issues)}.`,
+  linkedIssueMissing: () =>
+    "No linked issue. Add `Closes #123` (with the real issue number) to the pull request description.",
 };
