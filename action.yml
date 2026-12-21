@@ -1,5 +1,5 @@
 name: RepoHerd
-description: Herd your repo. A co-maintainer for maintainers. Issue claims with /take and /release, and contribution-program rules.
+description: Herd your repos. Issue claims with /take, pull request checks with friendly fix-it comments, and contribution-program rules.
 author: Viranshul-P
 branding:
   icon: users
