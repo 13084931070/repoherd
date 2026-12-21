@@ -1,6 +1,6 @@
 # Roadmap
 
-RepoHerd grows in phases. Each phase is small enough to build, test and review in one or two Claude Code sessions, and ends with everything green (`npm run all`).
+RepoHerd grows in phases. Each phase is small enough to build, test and review in a few focused sessions, and ends with everything green (`npm run all`). Items marked **(open issue)** are waiting for contributors: look for them in the issue tracker.
 
 The long-term goal: **a co-maintainer for maintainers.** It runs a repository's whole pull request flow by that repository's own rules: claims, checks, review, keeping branches up to date, merging and cleanup. The rules engine never needs an AI key. AI reviewers can be plugged in.
 
@@ -16,12 +16,13 @@ Status key: ✅ done · 🚧 in progress · ⏳ planned
 - First feature: **issue claims** with `/take` and `/release`, a per-person claim limit, and labels that block claiming.
 - Offline tests, CI, docs, and the action running on its own repository.
 
-### Phase 1: pull request checks ⏳
+### Phase 1: pull request checks 🚧
 
-- Trigger on `pull_request_target` (safe: never checks out PR code).
-- Checks, each switchable: links an issue; author is assigned to that issue; PR template filled in; no other open PR for the same issue; per-person open PR limit; first-time contributors only touch allowed paths.
-- One summary comment per PR, updated in place, saying what passed and how to fix the rest.
-- A commit status (`repoherd/checks`) that maintainers can make required.
+- ✅ Trigger on `pull_request_target` (safe: never checks out PR code).
+- ✅ Pluggable checks: one file per check, each with its own config block.
+- ✅ One summary comment per PR, updated in place, and a commit status (`repoherd/checks`) maintainers can make required.
+- ✅ `linked_issue`: the PR closes an issue.
+- More checks **(open issues)**: author is assigned to the linked issue; PR template filled in; no other open PR for the same issue; per-person open PR limit; restricted paths for first-time contributors; title length; description length.
 
 ### Phase 2: program presets and labels ⏳
 
@@ -36,11 +37,13 @@ Status key: ✅ done · 🚧 in progress · ⏳ planned
 - Stale PRs: nudge, then label.
 - Weekly digest issue for the maintainer (open claims, waiting PRs, who needs a review).
 
-### Phase 4: release v0.1 ⏳
+### Phase 4: launch 🚧
 
-- Tag `v0`, publish to GitHub Marketplace.
-- Docs site (GitHub Pages): quick start, config reference, a copy-paste setup per program.
-- 25+ labelled issues for contributors; Discord; program submissions (ECWoC, SWOC, Apertre, FOSS Hack, GSSoC).
+- ✅ `v0.1.0` released early (claims + check framework) with a moving `v0` tag, so people can try it now.
+- ✅ Contributor setup: AGENTS.md, guides, Codespaces, labelled issues, Discussions.
+- Publish to GitHub Marketplace.
+- Docs site (GitHub Pages): quick start, config reference, a copy-paste setup per program **(open issue)**.
+- Program submissions: SWoC, ECWoC, Apertre, FOSS Hack, GSSoC.
 
 ## Stage 2: the co-maintainer (v1.x)
 
