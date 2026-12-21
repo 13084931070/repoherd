@@ -1,0 +1,18 @@
+name: RepoHerd
+description: Herd your repo. A co-maintainer for maintainers. Issue claims with /take and /release, and contribution-program rules.
+author: Viranshul-P
+branding:
+  icon: users
+  color: blue
+
+inputs:
+  github-token:
+    description: Token used to read the repo and act on issues. The default workflow token is enough.
+    default: ${{ github.token }}
+  config-path:
+    description: Path of the config file, read from the default branch.
+    default: .github/repoherd.yml
+
+runs:
+  using: node24
+  main: dist/index.cjs
