@@ -6,5 +6,6 @@ claims:
   blocked_labels: [maintainers-only, discussion]
 
 checks:
+  skip_maintainers: false # maintainers follow the same rules here
   linked_issue:
     enabled: true
