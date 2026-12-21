@@ -1,17 +1,22 @@
-# repoherd running on its own repository.
-# issue_comment always runs the workflow and code from the default branch, never from a pull request.
+# RepoHerd running on its own repository.
+# Both triggers run the workflow and code from the default branch, never from a pull request,
+# and nothing here checks out or runs pull request code.
 name: repoherd
 on:
   issue_comment:
     types: [created]
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
   issues: write
+  pull-requests: write
+  statuses: write
 
 concurrency:
-  # One run per issue at a time, so two quick /take comments can't both win.
-  group: repoherd-${{ github.event.issue.number }}
+  # One run per issue or PR at a time, so two quick /take comments can't both win.
+  group: repoherd-${{ github.event.issue.number || github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:
