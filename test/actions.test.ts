@@ -5,6 +5,8 @@ function recorder(assignWorks = true) {
   const calls: string[] = [];
   const writer: Writer = {
     comment: async (i, b) => void calls.push(`comment ${i} ${b}`),
+    updateComment: async (id, b) => void calls.push(`update ${id} ${b}`),
+    setStatus: async (sha, state) => void calls.push(`status ${sha} ${state}`),
     assign: async (i, l) => (calls.push(`assign ${i} ${l}`), assignWorks ? [l] : []),
     unassign: async (i, l) => void calls.push(`unassign ${i} ${l}`),
   };
@@ -42,5 +44,20 @@ describe("execute", () => {
     const r = recorder(false);
     await expect(execute(plan, "active", r.writer, r.report)).rejects.toThrow(/did not assign/);
     expect(r.calls).toEqual(["assign 3 alice"]);
+  });
+
+  it("updates an existing comment, posts a new one otherwise, and sets statuses", async () => {
+    const r = recorder();
+    await execute(
+      [
+        { type: "upsertComment", issue: 5, commentId: 77, body: "edit" },
+        { type: "upsertComment", issue: 5, commentId: null, body: "new" },
+        { type: "status", sha: "abc", state: "failure", description: "d", context: "c" },
+      ],
+      "active",
+      r.writer,
+      r.report,
+    );
+    expect(r.calls).toEqual(["update 77 edit", "comment 5 new", "status abc failure"]);
   });
 });
