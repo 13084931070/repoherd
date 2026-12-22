@@ -64,7 +64,8 @@ Keep the repository tidy.
 
 ### Also: setup and contribution programs
 
-- Easier setup: `repoherd init` ([#40](https://github.com/Viranshul-P/repoherd/issues/40)), editor autocomplete ([#41](https://github.com/Viranshul-P/repoherd/issues/41)), example configs ([#32](https://github.com/Viranshul-P/repoherd/issues/32)), docs site ([#16](https://github.com/Viranshul-P/repoherd/issues/16))
+- ✅ One-command install with `repoherd init`
+- Easier setup: editor autocomplete ([#41](https://github.com/Viranshul-P/repoherd/issues/41)), example configs ([#32](https://github.com/Viranshul-P/repoherd/issues/32)), docs site ([#16](https://github.com/Viranshul-P/repoherd/issues/16))
 - Programs such as Social Winter of Code: ready-made settings ([#21](https://github.com/Viranshul-P/repoherd/issues/21)), copy labels on merge ([#22](https://github.com/Viranshul-P/repoherd/issues/22)), setup guide ([#7](https://github.com/Viranshul-P/repoherd/issues/7))
 
 ## What comes first

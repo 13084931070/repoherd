@@ -1,5 +1,5 @@
 name: RepoHerd
-description: Automates the repetitive work of maintaining a repository. Issue claims, pull request checks, labels and more, by your rules.
+description: Automates a maintainer's repetitive work by your rules. Issue claims, pull request checks, labels and more.
 author: Viranshul-P
 branding:
   icon: users

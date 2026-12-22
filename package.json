@@ -1,13 +1,27 @@
 {
   "name": "repoherd",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.3.0",
   "description": "Automates the repetitive work of maintaining a GitHub repository.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Viranshul-P/repoherd.git"
+  },
+  "keywords": [
+    "github",
+    "github-action",
+    "maintainer",
+    "pull-request",
+    "automation",
+    "git-worktree"
+  ],
   "type": "module",
   "bin": {
     "repoherd": "bin/repoherd.mjs"
   },
+  "files": [
+    "bin"
+  ],
   "engines": {
     "node": ">=22"
   },
@@ -19,17 +33,15 @@
     "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/index.cjs --legal-comments=none",
     "all": "npm run typecheck && npm run format:check && npm test && npm run build"
   },
-  "dependencies": {
+  "devDependencies": {
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",
-    "yaml": "^2.9.1",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
     "@types/node": "^22.20.8",
     "esbuild": "^0.28.2",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }

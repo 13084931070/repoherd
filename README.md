@@ -35,7 +35,18 @@ Every job is split into small issues that anyone can pick up. See the [roadmap](
 
 ## Install
 
-**1.** Add this file as `.github/workflows/repoherd.yml`:
+**1.** Run this inside your repository (needs [Node.js](https://nodejs.org) 22 or newer):
+
+```bash
+npx github:Viranshul-P/repoherd init
+```
+
+It adds a workflow file and a settings file, and never changes files you already have. Commit both to your default branch and push.
+
+<details>
+<summary>No Node.js? Add the file by hand</summary>
+
+Create `.github/workflows/repoherd.yml` with this content:
 
 ```yaml
 name: repoherd
@@ -62,11 +73,13 @@ jobs:
       - uses: Viranshul-P/repoherd@v0
 ```
 
-**2.** Allow the workflow to run on pull requests. GitHub needs [one extra setting](docs/setup.md#allow-pull-request-checks) on public repositories. Only want `/take` and `/release`? Delete the `pull_request_target` lines above and skip this step.
+</details>
+
+**2.** Allow the workflow to run on pull requests. GitHub needs [one extra setting](docs/setup.md#allow-pull-request-checks) on public repositories. Only want `/take` and `/release`? Delete the `pull_request_target` lines from the workflow file and skip this step.
 
 **3.** That's it. RepoHerd starts in **shadow mode**: it only writes what it _would_ do in the workflow run's summary, and changes nothing.
 
-**4.** Happy with what you see? Add `.github/repoherd.yml` to switch it on:
+**4.** Happy with what you see? Switch it on in `.github/repoherd.yml`:
 
 ```yaml
 mode: active
