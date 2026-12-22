@@ -1,5 +1,5 @@
 name: RepoHerd
-description: Herd your repos. Issue claims with /take, pull request checks with friendly fix-it comments, and contribution-program rules.
+description: Automates the repetitive work of maintaining a repository. Issue claims, pull request checks, labels and more, by your rules.
 author: Viranshul-P
 branding:
   icon: users

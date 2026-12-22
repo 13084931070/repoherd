@@ -1,14 +1,20 @@
 name: Feature idea
-description: Something maintainers do by hand that repoherd could do.
+description: A chore maintainers do by hand that RepoHerd could do.
 labels: [idea]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What repetitive maintainer task does this remove?
+      label: What do you do by hand today?
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: How should it work? What would the config look like?
+      label: What should happen instead? What is the smallest useful version?
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Would you like to build it?
+      options:
+        - label: Yes, with some guidance
