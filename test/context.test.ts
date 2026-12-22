@@ -66,6 +66,8 @@ describe("toEvent", () => {
           author_association: "FIRST_TIME_CONTRIBUTOR",
           user: { login: "bob", type: "User" },
           head: { sha: "deadbeef" },
+          additions: 12,
+          deletions: 3,
         },
       }),
     });
@@ -76,7 +78,15 @@ describe("toEvent", () => {
       defaultBranch: "trunk",
       isDraft: true,
       authorIsBot: false,
-      pr: { number: 9, title: "Fix", body: "", author: "bob", authorIsMaintainer: false, headSha: "deadbeef" },
+      pr: {
+        number: 9,
+        title: "Fix",
+        body: "",
+        author: "bob",
+        authorIsMaintainer: false,
+        headSha: "deadbeef",
+        changedLines: 15,
+      },
     });
   });
 

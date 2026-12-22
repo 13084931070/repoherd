@@ -69,6 +69,7 @@ export function toEvent(ctx: RawContext): Event {
         author: String(pr.user?.login ?? ""),
         authorIsMaintainer: MAINTAINER_ROLES.includes(pr.author_association),
         headSha: String(pr.head?.sha ?? ""),
+        changedLines: Number(pr.additions ?? 0) + Number(pr.deletions ?? 0),
       },
     };
   }

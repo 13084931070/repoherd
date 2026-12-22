@@ -5,6 +5,7 @@ import { parseConfig } from "./config.js";
 import { toEvent } from "./context.js";
 import { runChecks } from "./features/checks.js";
 import { runClaims } from "./features/claims.js";
+import { runPrSize } from "./features/pr-size.js";
 import { OctokitGitHub } from "./github.js";
 
 async function main(): Promise<void> {
@@ -23,7 +24,11 @@ async function main(): Promise<void> {
   core.info(`repoherd: mode=${config.mode}, event=${event.kind}`);
   if (config.mode === "off") return;
 
-  const actions = [...(await runClaims(event, config, gh)), ...(await runChecks(event, config, gh))];
+  const actions = [
+    ...(await runClaims(event, config, gh)),
+    ...(await runChecks(event, config, gh)),
+    ...(await runPrSize(event, config, gh)),
+  ];
 
   await execute(actions, config.mode, gh, async (lines) => {
     lines.forEach((l) => core.info(l));

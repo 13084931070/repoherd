@@ -10,6 +10,8 @@ export interface PullRequest {
   /** Owner, member or collaborator of the repository. */
   authorIsMaintainer: boolean;
   headSha: string;
+  /** Lines added plus lines deleted. */
+  changedLines: number;
 }
 
 export interface CheckResult {

@@ -23,6 +23,7 @@ export function fakePr(overrides: Partial<PullRequest> = {}): PullRequest {
     author: "alice",
     authorIsMaintainer: false,
     headSha: "abc1234def",
+    changedLines: 10,
     ...overrides,
   };
 }

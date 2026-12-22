@@ -1,4 +1,4 @@
-# Config for RepoHerd on its own repository. Full reference: README.md#configuration
+# Config for RepoHerd on its own repository. Full reference: docs/configuration.md
 mode: active
 
 claims:
@@ -9,3 +9,6 @@ checks:
   skip_maintainers: false # maintainers follow the same rules here
   linked_issue:
     enabled: true
+
+pr_size:
+  enabled: true
