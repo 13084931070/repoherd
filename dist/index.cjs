@@ -31956,6 +31956,10 @@ function describe(a) {
       return `assign @${a.login} to #${a.issue}`;
     case "unassign":
       return `unassign @${a.login} from #${a.issue}`;
+    case "addLabel":
+      return `add label "${a.label}" to #${a.issue}`;
+    case "removeLabel":
+      return `remove label "${a.label}" from #${a.issue}`;
     case "status":
       return `set status ${a.context} = ${a.state} on ${a.sha.slice(0, 7)}: ${a.description}`;
   }
@@ -31977,6 +31981,12 @@ async function execute(actions, mode, writer, report) {
         break;
       case "unassign":
         await writer.unassign(a.issue, a.login);
+        break;
+      case "addLabel":
+        await writer.addLabel(a.issue, a.label);
+        break;
+      case "removeLabel":
+        await writer.removeLabel(a.issue, a.label);
         break;
       case "status":
         await writer.setStatus(a.sha, a.state, a.description, a.context);
@@ -51768,11 +51778,15 @@ var ChecksSchema = external_exports.strictObject({
   skip_maintainers: external_exports.boolean().default(true),
   ...Object.fromEntries(CHECKS.map((c) => [c.id, c.config.prefault({})]))
 });
+var PrSizeSchema = external_exports.strictObject({
+  enabled: external_exports.boolean().default(false)
+});
 var ConfigSchema = external_exports.strictObject({
   // shadow = only report what would happen. The safe default until a maintainer opts in.
   mode: external_exports.enum(["off", "shadow", "active"]).default("shadow"),
   claims: ClaimsSchema.prefault({}),
-  checks: ChecksSchema.prefault({})
+  checks: ChecksSchema.prefault({}),
+  pr_size: PrSizeSchema.prefault({})
 });
 function parseConfig(text) {
   const raw = text === null ? {} : (0, import_yaml.parse)(text) ?? {};
@@ -51821,7 +51835,8 @@ function toEvent(ctx) {
         body: String(pr.body ?? ""),
         author: String(pr.user?.login ?? ""),
         authorIsMaintainer: MAINTAINER_ROLES.includes(pr.author_association),
-        headSha: String(pr.head?.sha ?? "")
+        headSha: String(pr.head?.sha ?? ""),
+        changedLines: Number(pr.additions ?? 0) + Number(pr.deletions ?? 0)
       }
     };
   }
@@ -51920,6 +51935,27 @@ async function runClaims(event, config2, reader) {
   return [{ type: "assign", issue: n, login: user }, ...reply(messages.assigned(user))];
 }
 
+// src/features/pr-size.ts
+var SIZE_LABELS = ["size: S", "size: M", "size: L"];
+function sizeLabel(changedLines) {
+  if (changedLines <= 50) return "size: S";
+  if (changedLines <= 250) return "size: M";
+  return "size: L";
+}
+async function runPrSize(event, config2, reader) {
+  if (event.kind !== "pull_request" || !config2.pr_size.enabled || event.authorIsBot) return [];
+  const { number: number4, changedLines } = event.pr;
+  const wanted = sizeLabel(changedLines);
+  const current = (await reader.issue(number4)).labels;
+  const actions = SIZE_LABELS.filter((l) => l !== wanted && current.includes(l)).map((label) => ({
+    type: "removeLabel",
+    issue: number4,
+    label
+  }));
+  if (!current.includes(wanted)) actions.push({ type: "addLabel", issue: number4, label: wanted });
+  return actions;
+}
+
 // src/github.ts
 var OctokitGitHub = class {
   constructor(octokit, owner, repo) {
@@ -52004,6 +52040,16 @@ var OctokitGitHub = class {
       // GitHub's limit
     });
   }
+  async addLabel(issue3, label) {
+    await this.octokit.rest.issues.addLabels({ ...this.r, issue_number: issue3, labels: [label] });
+  }
+  async removeLabel(issue3, label) {
+    try {
+      await this.octokit.rest.issues.removeLabel({ ...this.r, issue_number: issue3, name: label });
+    } catch (e) {
+      if (e?.status !== 404) throw e;
+    }
+  }
   async assign(issue3, login) {
     const { data } = await this.octokit.rest.issues.addAssignees({
       ...this.r,
@@ -52030,7 +52076,11 @@ async function main() {
   const config2 = parseConfig(await gh.readFile(configPath, event.defaultBranch));
   info(`repoherd: mode=${config2.mode}, event=${event.kind}`);
   if (config2.mode === "off") return;
-  const actions = [...await runClaims(event, config2, gh), ...await runChecks(event, config2, gh)];
+  const actions = [
+    ...await runClaims(event, config2, gh),
+    ...await runChecks(event, config2, gh),
+    ...await runPrSize(event, config2, gh)
+  ];
   await execute(actions, config2.mode, gh, async (lines) => {
     lines.forEach((l) => info(l));
     await summary.addHeading(config2.mode === "shadow" ? "RepoHerd (shadow mode: nothing was changed)" : "RepoHerd").addList(lines).write();
