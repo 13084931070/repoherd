@@ -113,6 +113,18 @@ export class OctokitGitHub implements Reader, Writer {
     });
   }
 
+  async addLabel(issue: number, label: string): Promise<void> {
+    await this.octokit.rest.issues.addLabels({ ...this.r, issue_number: issue, labels: [label] });
+  }
+
+  async removeLabel(issue: number, label: string): Promise<void> {
+    try {
+      await this.octokit.rest.issues.removeLabel({ ...this.r, issue_number: issue, name: label });
+    } catch (e: any) {
+      if (e?.status !== 404) throw e; // someone already removed it
+    }
+  }
+
   async assign(issue: number, login: string): Promise<string[]> {
     const { data } = await this.octokit.rest.issues.addAssignees({
       ...this.r,

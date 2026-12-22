@@ -7,6 +7,8 @@ function recorder(assignWorks = true) {
     comment: async (i, b) => void calls.push(`comment ${i} ${b}`),
     updateComment: async (id, b) => void calls.push(`update ${id} ${b}`),
     setStatus: async (sha, state) => void calls.push(`status ${sha} ${state}`),
+    addLabel: async (i, l) => void calls.push(`label ${i} ${l}`),
+    removeLabel: async (i, l) => void calls.push(`unlabel ${i} ${l}`),
     assign: async (i, l) => (calls.push(`assign ${i} ${l}`), assignWorks ? [l] : []),
     unassign: async (i, l) => void calls.push(`unassign ${i} ${l}`),
   };
@@ -44,6 +46,21 @@ describe("execute", () => {
     const r = recorder(false);
     await expect(execute(plan, "active", r.writer, r.report)).rejects.toThrow(/did not assign/);
     expect(r.calls).toEqual(["assign 3 alice"]);
+  });
+
+  it("adds and removes labels", async () => {
+    const r = recorder();
+    await execute(
+      [
+        { type: "removeLabel", issue: 5, label: "size: S" },
+        { type: "addLabel", issue: 5, label: "size: L" },
+      ],
+      "active",
+      r.writer,
+      r.report,
+    );
+    expect(r.calls).toEqual(["unlabel 5 size: S", "label 5 size: L"]);
+    expect(r.reports[0]).toEqual(['remove label "size: S" from #5', 'add label "size: L" to #5']);
   });
 
   it("updates an existing comment, posts a new one otherwise, and sets statuses", async () => {
