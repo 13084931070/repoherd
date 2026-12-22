@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Good first issues](https://img.shields.io/github/issues/Viranshul-P/repoherd/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
-[Install](#install) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Share an idea](https://github.com/Viranshul-P/repoherd/discussions/categories/ideas)
+[Install](#install) · [FAQ](docs/faq.md)· [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Share an idea](https://github.com/Viranshul-P/repoherd/discussions/categories/ideas)
 
 </div>
 
