@@ -21,15 +21,15 @@ RepoHerd is a free GitHub Action that does those chores **by your rules**, on an
 
 ## What we're automating
 
-| A maintainer's job                                 | Status     | Works today                                               |
-| -------------------------------------------------- | ---------- | --------------------------------------------------------- |
-| **Issues:** who works on what                      | ✅ Started | `/take` and `/release`, with a limit per person           |
-| **Pull request checks:** does it follow the rules? | ✅ Started | Linked issue check, with one comment that updates itself  |
-| **Reviews:** make them faster                      | ✅ Started | Open any PR in its own folder; size labels (next release) |
-| **Branches:** updates, rebases, conflicts          | 🔜 Planned |                                                           |
-| **Tests:** explain failures, re-run flaky ones     | 🔜 Planned |                                                           |
-| **Merging:** merge by your rules, then clean up    | 🔜 Planned |                                                           |
-| **Housekeeping:** reminders and a weekly summary   | 🔜 Planned |                                                           |
+| A maintainer's job                                 | Status     | Works today                                              |
+| -------------------------------------------------- | ---------- | -------------------------------------------------------- |
+| **Issues:** who works on what                      | ✅ Started | `/take` and `/release`, with a limit per person          |
+| **Pull request checks:** does it follow the rules? | ✅ Started | Linked issue check, with one comment that updates itself |
+| **Reviews:** make them faster                      | ✅ Started | Open any PR in its own folder; size labels               |
+| **Branches:** updates, rebases, conflicts          | 🔜 Planned |                                                          |
+| **Tests:** explain failures, re-run flaky ones     | 🔜 Planned |                                                          |
+| **Merging:** merge by your rules, then clean up    | 🔜 Planned |                                                          |
+| **Housekeeping:** reminders and a weekly summary   | 🔜 Planned |                                                          |
 
 Every job is split into small issues that anyone can pick up. See the [roadmap](ROADMAP.md).
 

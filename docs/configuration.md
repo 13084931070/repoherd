@@ -17,7 +17,7 @@ checks:
   linked_issue:
     enabled: true # default true
 
-pr_size: # not in v0 yet, see below
+pr_size:
   enabled: true # default false
 ```
 
@@ -41,7 +41,5 @@ RepoHerd runs every enabled check and sets one status, `repoherd/checks`. If som
 More checks are [waiting to be built](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+label%3A%22area%3A+checks%22).
 
 ## Size labels: `pr_size`
-
-> **Not in `v0` yet.** This arrives with the next release. Until then, adding `pr_size` to a repository that uses `@v0` is reported as an unknown option.
 
 Adds one label to each pull request and keeps it up to date: `size: S` (up to 50 changed lines), `size: M` (up to 250) or `size: L` (more). Lock files and generated files count too.
