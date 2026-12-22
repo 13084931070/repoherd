@@ -1,80 +1,79 @@
 # Contributing to RepoHerd
 
-Thanks for helping! RepoHerd is a GitHub Action written in TypeScript. You don't need a GitHub token, an API key or any paid tool: tests run fully offline.
+Thank you for helping! We want to automate the repetitive work of maintaining a repository. You don't need any account except GitHub, and no paid tools or API keys.
 
-**Quick links:** [Start here](https://github.com/Viranshul-P/repoherd/issues/24) · [Good first issues](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) · [All open issues](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee) · [Discussions](https://github.com/Viranshul-P/repoherd/discussions) · [Architecture (AGENTS.md)](AGENTS.md) · [Adding a check](docs/adding-a-check.md)
+New here? Read [Start here](https://github.com/Viranshul-P/repoherd/issues/24). Want the big picture? Read the [roadmap](ROADMAP.md).
 
-## Your first contribution, step by step
+## Your first pull request
 
-1. **Pick an issue** with no assignee. New here? Start with [`good first issue`](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee). Read the whole issue.
-2. **Claim it:** comment `/take` on its own line. RepoHerd (yes, this project) assigns it to you within a minute. Wait for that before you start.
-3. **Set up.** Either:
-   - **In the browser:** click **Code → Codespaces → Create codespace**. Everything installs and tests run automatically.
-   - **On your machine** (Node 22 or newer; Windows, macOS and Linux all work):
-     ```bash
-     git clone https://github.com/<your-username>/repoherd   # your fork
-     cd repoherd
-     npm ci
-     npm run all        # should pass before you change anything
-     ```
-4. **Create a branch:** `git checkout -b feat/12-title-length` (issue number + short name).
-5. **Make the change.** [AGENTS.md](AGENTS.md) explains the code in one page; [docs/adding-a-check.md](docs/adding-a-check.md) walks through the most common task.
-6. **Run `npm run all`** (typecheck, formatting, tests, build). `npm run format` fixes formatting.
-7. **Commit** with a [Conventional Commit](https://www.conventionalcommits.org/) message, e.g. `feat(checks): add title_length check`. **Don't commit `dist/`**; it is rebuilt automatically after merge.
-8. **Open a pull request.** Start the description with `Closes #<issue number>` and fill in the template. RepoHerd checks your PR and comments if something is missing.
+1. **Pick an issue** that nobody is assigned to. [Good first issues](https://github.com/Viranshul-P/repoherd/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) are the easiest.
+2. **Claim it.** Comment `/take`. RepoHerd assigns you within a minute.
+3. **Get the code.** Fork the repository, then:
 
-## Claiming rules
+   ```bash
+   git clone https://github.com/<your-username>/repoherd
+   cd repoherd
+   npm ci
+   npm run all
+   ```
 
-- Comment `/take` to claim, `/release` to give an issue back. Giving one back is completely fine.
-- You can hold **2 open issues** at a time.
-- No hoarding: claim an issue only when you're ready to start. If an assigned issue has no pull request or update after **7 days**, a maintainer may ask you and then reassign it.
-- Issues labelled `maintainers-only` or `discussion` can't be claimed.
-- Please don't open a pull request for an issue assigned to someone else.
+   You need Node 22 or newer. Or use the browser: **Code → Codespaces → Create codespace**.
 
-## Difficulty levels
+4. **Make a branch:** `git checkout -b feat/12-short-name`
+5. **Make the change.** The issue names the files. These guides help:
+   - [How the code is organised](AGENTS.md)
+   - [Adding a check](docs/adding-a-check.md)
+   - [Adding a feature](docs/adding-a-feature.md)
+6. **Test it:** `npm run all`. If it complains about formatting, run `npm run format`.
+7. **Open a pull request** that starts with `Closes #<issue number>`.
 
-| Label    | What it means                                                                                   | Typical time |
-| -------- | ----------------------------------------------------------------------------------------------- | ------------ |
-| `easy`   | One or two files, the issue says exactly what to do, closely follows an existing example.       | 1–3 hours    |
-| `medium` | A new check or feature that needs a new GitHub query, or touches 3–5 files. Tests matter a lot. | half a day   |
-| `hard`   | New events, scheduling, or design decisions. **Comment your plan on the issue before coding.**  | 1–3 days     |
+Don't commit the `dist/` folder. It is rebuilt automatically after merging.
 
-## What a good pull request looks like
+Stuck? Ask on the issue. No question is too small.
 
-- Does one thing: what the issue asks, nothing more.
-- Has tests for the success case **and** every failure or refusal case.
-- Keeps user-facing text in `src/messages.ts`, friendly and specific.
-- Follows the safety rules in [AGENTS.md](AGENTS.md#rules-these-keep-repoherd-safe-reviewers-will-reject-prs-that-break-them).
-- Passes CI.
+## Have your own goal?
 
-**Reviews:** a maintainer aims to reply within 2 days. If you push changes after a review, comment so we know it's ready again.
+You're not limited to our issues. Post the chore you want to automate in [Ideas](https://github.com/Viranshul-P/repoherd/discussions/categories/ideas), and we'll help you turn it into a small first step. Please talk to us before you write a big change, so your work isn't wasted.
 
-## Using AI tools and agents
+## Difficulty
 
-AI assistants and coding agents are welcome here. The repo is set up for them: [AGENTS.md](AGENTS.md) is read automatically by Claude Code, Codex, Cursor, Copilot and others.
+| Label    | What to expect                                                                | Time       |
+| -------- | ----------------------------------------------------------------------------- | ---------- |
+| `easy`   | One or two files. The issue tells you exactly what to do.                     | 1–3 hours  |
+| `medium` | Three to five files, with tests.                                              | Half a day |
+| `hard`   | You help decide how it works. **Comment your plan first and wait for an OK.** | 1–3 days   |
 
-What we ask:
+## Fair play
 
-- **You** own the pull request. Read every line, run `npm run all`, and be ready to explain the change in your own words.
-- Add an `Assisted-by: <tool and model>` line to the PR description. It never counts against you.
-- One issue per pull request; no drive-by refactors.
-- Pull requests with invented APIs, failing tests or unrelated changes are closed.
+- Hold **2 issues** at most, and take one only when you're ready to start.
+- Can't finish? Comment `/release`. That's completely fine.
+- After **7 days** without news, a maintainer may ask you, then give the issue to someone else.
+- Please don't open a pull request for an issue that belongs to someone else.
+- `maintainers-only` and `discussion` issues can't be taken.
+
+## What we look for
+
+- It does one thing: what the issue asks.
+- It has tests, also for the cases where nothing should happen.
+- It follows the [safety rules](AGENTS.md#rules-these-keep-repoherd-safe-reviewers-will-reject-prs-that-break-them).
+- Messages for users are friendly and say how to fix the problem.
+
+A maintainer aims to reply within 2 days.
+
+## Using AI tools
+
+AI tools are welcome, and [AGENTS.md](AGENTS.md) is written for them. But the pull request is **yours**: read every line, run the tests, and be ready to explain it. Add `Assisted-by: <tool and model>` to the description. Pull requests with made-up code or failing tests are closed.
 
 ## Contribution programs (Social Winter of Code and others)
 
-We take part in [Social Winter of Code](https://www.swoc.in/) Season 7 (1 Jan – 30 Mar 2027) and similar programs.
+We have signed up for [Social Winter of Code](https://www.swoc.in/) Season 7 and are **waiting to hear whether RepoHerd is listed**. Until we announce it, please don't count on program points. Issues planned for it carry the `SWoC27` label.
 
-- Program issues carry the program label (`SWoC27`) plus a difficulty label (`easy` +20, `medium` +30, `hard` +40 points in SWoC).
-- A maintainer adds the labels to your pull request when merging it. Only **merged** pull requests that close a program issue count.
-- Two merged pull requests earn the SWoC certificate. After two `easy` merges, please move to `medium` or `hard` so newcomers still find easy issues.
-- Questions about registration, points or certificates go to the program's own team; questions about this project go in [Discussions](https://github.com/Viranshul-P/repoherd/discussions).
+Questions about registration, points or certificates go to the program's own team.
 
 ## Other ways to help
 
-- **Try RepoHerd on your own repository** in shadow mode and tell us what it would have done wrong.
-- **Improve the docs:** if something confused you, fix it for the next person.
-- **Report bugs** with the bug template; **suggest features** in Discussions.
+- ⭐ [Star the repository](https://github.com/Viranshul-P/repoherd) so more people find it.
+- Try RepoHerd on your own repository and tell us what went wrong.
+- Fix anything in the docs that confused you.
 
-## Code of Conduct
-
-Everyone here follows our [Code of Conduct](CODE_OF_CONDUCT.md). Be kind; we were all first-timers once.
+Be kind: we follow a [Code of Conduct](CODE_OF_CONDUCT.md).

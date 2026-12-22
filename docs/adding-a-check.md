@@ -74,5 +74,5 @@ Test passing, failing, and every edge case (empty text, exactly at the limit, un
 
 ## 5. Document and ship
 
-- Add your check to the "Pull request checks" table in `README.md`, with its options.
+- Add your check to the checks table in [configuration.md](configuration.md), with its options.
 - `npm run all`, commit (without `dist/`), open the PR with `Closes #<issue>`.

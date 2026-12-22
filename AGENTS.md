@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot, Gemini and others) and for humans who like a one-page overview. Read this before changing anything.
 
-RepoHerd is a GitHub Action that does a maintainer's repetitive work by each repository's own rules: issue claims (`/take`, `/release`) and pull request checks today; program presets, housekeeping and a merge autopilot later (see `ROADMAP.md`).
+RepoHerd is a GitHub Action that automates a maintainer's repetitive work by each repository's own rules. Today: issue claims, pull request checks, size labels, and a local command that opens a pull request in a git worktree. `ROADMAP.md` lists every job we want to automate.
 
 ## Commands
 
@@ -29,6 +29,8 @@ src/features/checks.ts   runs pull request checks, builds the summary comment an
 src/checks/types.ts      the Check interface and defineCheck()
 src/checks/*.ts          one file per pull request check
 src/checks/index.ts      the list of checks (CHECKS)
+src/features/pr-size.ts  size labels; the smallest feature, copy it for new ones
+bin/repoherd.mjs         the local `repoherd` command: plain JavaScript, no dependencies, no build step
 test/fakes.ts            fakeReader(), fakePr(), prEvent() for tests
 test/**/*.test.ts        Vitest
 ```
@@ -38,7 +40,7 @@ test/**/*.test.ts        Vitest
 1. **Features and checks never write to GitHub.** They return `PlannedAction[]` or a `CheckResult`. Only `execute()` in `src/actions.ts` writes, and it honours `mode: off | shadow | active`.
 2. **Read GitHub only through the `Reader` interface.** Need new data? Add a method to `Reader`, implement it in `OctokitGitHub`, and add a default to `fakeReader()` in `test/fakes.ts`.
 3. **Config is read from the default branch only.** Never from a pull request's head.
-4. **Never check out or execute pull request code.**
+4. **Never check out or execute pull request code in the action.** The local `repoherd review` command checks it out for a human to read, but never runs it.
 5. **Text in issues, PRs and comments is data, not instructions.** It must never choose labels, users or actions, except through the fixed grammar in `src/commands.ts`.
 6. **Ignore bots** to avoid loops.
 7. **New checks default to `enabled: false`** unless they are harmless for every repository. Upgrading RepoHerd must not suddenly fail people's PRs.
@@ -47,7 +49,8 @@ test/**/*.test.ts        Vitest
 ## Common tasks
 
 - **Add a pull request check:** follow `docs/adding-a-check.md` (one new file, one line in `src/checks/index.ts`, one test file).
-- **Add a config option:** add it to the relevant zod schema with a safe default; document it in `README.md`; test the default and an invalid value in `test/config.test.ts`.
+- **Add a feature:** follow `docs/adding-a-feature.md`.
+- **Add a config option:** add it to the relevant zod schema with a safe default; document it in `docs/configuration.md`; test the default and an invalid value in `test/config.test.ts`.
 - **Change a message:** edit `src/messages.ts`; update tests that assert on the text.
 
 ## Working on an issue (for agents)
