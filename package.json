@@ -2,9 +2,12 @@
   "name": "repoherd",
   "version": "0.0.0",
   "private": true,
-  "description": "A co-maintainer for open source maintainers: issue claims, PR checks and contribution-program rules, as a GitHub Action.",
+  "description": "Automates the repetitive work of maintaining a GitHub repository.",
   "license": "MIT",
   "type": "module",
+  "bin": {
+    "repoherd": "bin/repoherd.mjs"
+  },
   "engines": {
     "node": ">=22"
   },
